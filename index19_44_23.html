@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<title>Конспект в стилі Windows 11 pro</title><!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Windows 11 Professional - Frontend Engineering Study Guide</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@300;400;500;600;700&display=swap">
+    <style>
+        /* ==========================================================================
+           WINDOWS 11 DESIGN SYSTEM VARIABLES (Mica Material & Fluent Palette)
+           ========================================================================== */
+        :root {
+            /* Wallpaper background mimicking the iconic Windows 11 Bloom */
+            --win11-bg: url('https://images.unsplash.com/photo-1620121692029-d088224ddc74?q=80&w=2560&auto=format&fit=crop');
+            
+            /* Mica Alt Material (Base application background with blur) */
+            --mica-bg: rgba(243, 243, 243, 0.85);
+            --mica-border: rgba(0, 0, 0, 0.08);
+            
+            /* Acrylic Material (For taskbar, flyouts, and dropdowns) */
+            --acrylic-bg: rgba(255, 255, 255, 0.7);
+            
+            /* Typography & Elements */
+            --text-primary: #1c1c1c;
+            --text-secondary: #5d5d5d;
+            --accent-default: #0078d4; /* Windows Blue */
+            --accent-secondary: #005a9e;
+            --control-bg: #ffffff;
+            --control-border: rgba(0, 0, 0, 0.15);
+            --control-border-bottom: rgba(0, 0, 0, 0.3);
+            
+            /* Card/Window Properties */
+            --window-radius: 8px; /* Classic Win11 rounded corners */
+            --window-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.2);
+            --transition-smooth: all 0.2s cubic-bezier(0.1, 0.9, 0.2, 1);
+        }
+
+        /* Dark Mode Override Variables */
+        [data-theme="dark"] {
+            --mica-bg: rgba(32, 32, 32, 0.85);
+            --mica-border: rgba(255, 255, 255, 0.08);
+            --acrylic-bg: rgba(44, 44, 44, 0.7);
+            --text-primary: #ffffff;
+            --text-secondary: #cad0d6;
+            --accent-default: #60cdff; /* Light Windows Blue */
+            --accent-secondary: #0078d4;
+            --control-bg: rgba(255, 255, 255, 0.06);
+            --control-border: rgba(255, 255, 255, 0.08);
+            --control-border-bottom: rgba(255, 255, 255, 0.2);
+            --window-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
+        }
+
+        /* ==========================================================================
+           BASE STYLES & RESET
+           ========================================================================== */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            height: 100vh;
+            overflow: hidden;
+            background: var(--win11-bg) no-repeat center center fixed;
+            background-size: cover;
+            display: flex;
+            flex-direction: column;
+            color: var(--text-primary);
+            user-select: none;
+            transition: background var(--transition-smooth);
+        }
+
+        /* Backdrop filter for Mica effect emulation */
+        .mica-effect {
+            backdrop-filter: blur(30px) saturate(130%);
+            -webkit-backdrop-filter: blur(30px) saturate(130%);
+        }
+
+        /* ==========================================================================
+           MAIN OS LAYOUT CONTAINER
+           ========================================================================== */
+        #desktop-environment {
+            flex: 1;
+            position: relative;
+            padding: 12px;
+            display: flex;
+            gap: 12px;
+            height: calc(100vh - 48px); /* Account for taskbar height */
+        }
+
+        /* ==========================================================================
+           WINDOWS 11 OS INTERFACE (Taskbar, Start Menu)
+           ========================================================================== */
+        #taskbar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 48px;
+            background: var(--acrylic-bg);
+            border-top: 1px solid var(--mica-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 12px;
+            z-index: 9999;
+            backdrop-filter: blur(20px);
+        }
+
+        .taskbar-center {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 6px;
+        }
+
+        .taskbar-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 4px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+        }
+
+        .taskbar-icon:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        [data-theme="dark"] .taskbar-icon:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .taskbar-icon img {
+            width: 24px;
+            height: 24px;
+        }
+
+        .taskbar-right {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            font-size: 12px;
+            color: var(--text-primary);
+        }
+
+        .system-tray-item {
+            padding: 4px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .system-tray-item:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* ==========================================================================
+           APPLICATION WINDOW STYLES (Settings & Note Application)
+           ========================================================================== */
+        .win11-window {
+            position: absolute;
+            top: 5vh;
+            left: 10vw;
+            width: 80vw;
+            height: 80vh;
+            background: var(--mica-bg);
+            border: 1px solid var(--mica-border);
+            border-radius: var(--window-radius);
+            box-shadow: var(--window-shadow);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            animation: windowOpen 0.25s cubic-bezier(0.1, 0.9, 0.2, 1);
+            z-index: 10;
+        }
+
+        @keyframes windowOpen {
+            from { transform: scale(0.95); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        /* Titlebar Container */
+        .titlebar {
+            height: 48px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 16px;
+            background: transparent;
+            cursor: move;
+        }
+
+        .titlebar-caption {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            font-weight: 400;
+        }
+
+        .titlebar-caption img {
+            width: 16px;
+            height: 16px;
+        }
+
+        /* Windows Window Controls (Min, Max, Close) */
+        .window-controls {
+            display: flex;
+            margin-right: -16px;
+            height: 100%;
+        }
+
+        .control-btn {
+            width: 46px;
+            height: 48px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: background 0.1s;
+        }
+
+        .control-btn:hover {
+            background: rgba(0, 0, 0, 0.05);
+        }
+
+        [data-theme="dark"] .control-btn:hover {
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        .control-btn.close-btn:hover {
+            background: #e81123 !important;
+            color: white !important;
+        }
+
+        .control-btn svg {
+            width: 10px;
+            height: 10px;
+            fill: var(--text-primary);
+        }
+
+        /* ==========================================================================
+           APPLICATION LAYOUT (Settings Navigation + Content Pane)
+           ========================================================================== */
+        .app-body {
+            flex: 1;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* Left Navigation Rail */
+        .sidebar {
+            width: 260px;
+            padding: 12px 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            overflow-y: auto;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-size: 14px;
+            cursor: pointer;
+            color: var(--text-primary);
+            transition: background 0.1s;
+        }
+
+        .nav-item:hover {
+            background: rgba(0, 0, 0, 0.03);
+        }
+
+        [data-theme="dark"] .nav-item:hover {
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .nav-item.active {
+            background: rgba(0, 0, 0, 0.05);
+            font-weight: 600;
+            position: relative;
+        }
+
+        [data-theme="dark"] .nav-item.active {
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        /* Active navigation indicator pill */
+        .nav-item.active::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 25%;
+            height: 50%;
+            width: 3px;
+            background: var(--accent-default);
+            border-radius: 2px;
+        }
+
+        .nav-item svg {
+            width: 16px;
+            height: 16px;
+            fill: var(--text-primary);
+        }
+
+        /* Right Content Workspace */
+        .main-content {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.3);
+            border-top-left-radius: 8px;
+            border-left: 1px solid var(--mica-border);
+            padding: 32px;
+            overflow-y: auto;
+            display: none; /* Controlled via JS */
+        }
+
+        [data-theme="dark"] .main-content {
+            background: rgba(0, 0, 0, 0.15);
+        }
+
+        .main-content.active-pane {
+            display: block;
+        }
+
+        /* ==========================================================================
+           FRONTEND ENGINEERING CONTENT STYLES (Cards, Tables, Code blocks)
+           ========================================================================== */
+        h1 { font-size: 28px; font-weight: 600; margin-bottom: 8px; }
+        h2 { font-size: 20px; font-weight: 600; margin: 24px 0 12px 0; }
+        p { font-size: 14px; color: var(--text-secondary); line-height: 20px; margin-bottom: 16px; }
+
+        /* Fluent UI Card Component */
+        .fluent-card {
+            background: var(--control-bg);
+            border: 1px solid var(--control-border);
+            border-bottom: 2px solid var(--control-border-bottom);
+            border-radius: 6px;
+            padding: 16px;
+            margin-bottom: 12px;
+            transition: var(--transition-smooth);
+        }
+
+        .fluent-card:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        /* Codeblock styling matching VS Code / Edge DevTools theme */
+        code, pre {
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 13px;
+        }
+
+        pre {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 14px;
+            border-radius: 6px;
+            overflow-x: auto;
+            margin: 12px 0;
+            border: 1px solid rgba(0,0,0,0.1);
+        }
+
+        .token-keyword { color: #569cd6; }
+        .token-function { color: #dcdcaa; }
+        .token-string { color: #ce9178; }
+        .token-comment { color: #6a9955; font-style: italic; }
+
+        /* Fluent Data Grid Table */
+        .fluent-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 16px 0;
+            font-size: 14px;
+        }
+
+        .fluent-table th, .fluent-table td {
+            padding: 10px 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--mica-border);
+        }
+
+        .fluent-table th {
+            font-weight: 600;
+            background: rgba(0,0,0,0.02);
+        }
+
+        [data-theme="dark"] .fluent-table th {
+            background: rgba(255,255,255,0.02);
+        }
+
+        /* Toggle Control Switch */
+        .toggle-control {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px;
+            background: var(--control-bg);
+            border: 1px solid var(--control-border);
+            border-radius: 6px;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 40px;
+            height: 20px;
+        }
+
+        .switch input { opacity: 0; width: 0; height: 0; }
+
+        .slider {
+            position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+            background-color: transparent; border: 1px solid var(--text-secondary);
+            transition: .4s; border-radius: 20px;
+        }
+
+        .slider:before {
+            position: absolute; content: ""; height: 12px; width: 12px; left: 3px; bottom: 3px;
+            background-color: var(--text-primary); transition: .4s; border-radius: 50%;
+        }
+
+        input:checked + .slider { background-color: var(--accent-default); border-color: transparent; }
+        input:checked + .slider:before { transform: translateX(20px); background-color: #ffffff; }
+
+    </style>
+</head>
+<body data-theme="light">
+
+    <div id="desktop-environment">
+        
+        <div class="win11-window mica-effect" id="study-guide-app">
+            
+            <div class="titlebar" id="windowTitlebar">
+                <div class="titlebar-caption">
+                    <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%230078d4'><path d='M0 3.449L9.75 2.1v9.45H0V3.449zM0 12.45h9.75v9.45L0 20.551v-8.1zM10.8 1.95L24 0v11.55H10.8V1.95zM10.8 12.45H24v11.55l-13.2-1.95v-9.6z'/></svg>" alt="App Icon">
+                    <span>Windows 11 Pro - Frontend Engineering Compendium</span>
+                </div>
+                <div class="window-controls">
+                    <div class="control-btn" title="Minimize">
+                        <svg viewBox="0 0 10 10"><path d="M0 5h10v1H0z"/></svg>
+                    </div>
+                    <div class="control-btn" title="Maximize">
+                        <svg viewBox="0 0 10 10"><path d="M0 0v10h10V0H0zm9 9H1V1h8v8z"/></svg>
+                    </div>
+                    <div class="control-btn close-btn" title="Close" onclick="alert('System Application state locked for demonstration purpose.')">
+                        <svg viewBox="0 0 10 10"><path d="M10 1L9 0 5 4 1 0 0 1l4 4-4 4 1 1 4-4 4 4 1-1-4-4z"/></svg>
+                    </div>
+                </div>
+            </div>
+
+            <div class="app-body">
+                
+                <div class="sidebar">
+                    <div class="nav-item active" onclick="switchPane('html5-pane', this)">
+                        <svg viewBox="0 0 16 16"><path d="M14.5 3H1.5c-.28 0-.5.22-.5.5v9c0 .28.22.5.5.5h13c.28 0 .5-.22.5-.5v-9c0-.28-.22-.5-.5-.5zm-11 7.5c-.28 0-.5-.22-.5-.5s.22-.5.5-.5h2c.28 0 .5.22.5.5s-.22.5-.5.5h-2zm4-3c-.28 0-.5-.22-.5-.5s.22-.5.5-.5h5c.28 0 .5.22.5.5s-.22.5-.5.5h-5z"/></svg>
+                        HTML5 & Semantic Structure
+                    </div>
+                    <div class="nav-item" onclick="switchPane('css3-pane', this)">
+                        <svg viewBox="0 0 16 16"><path d="M8 1c-3.86 0-7 3.14-7 7s3.14 7 7 7 7-3.14 7-7-3.14-7-7-7zm2.5 9.5l-2.5-1.5-2.5 1.5v-5l2.5-1.5 2.5 1.5v5z"/></svg>
+                        CSS3 Architecture & Layouts
+                    </div>
+                    <div class="nav-item" onclick="switchPane('javascript-pane', this)">
+                        <svg viewBox="0 0 16 16"><path d="M3 2c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2H3zm1 3h2v1H4V5zm0 2h2v1H4V7zm0 2h5v1H4V9z"/></svg>
+                        Modern JavaScript (ES6+)
+                    </div>
+                    <div class="nav-item" onclick="switchPane('performance-pane', this)">
+                        <svg viewBox="0 0 16 16"><path d="M8 0a8 8 0 100 16A8 8 0 008 0zm1 11.5a.5.5 0 01-.5.5h-1a.5.5 0 01-.5-.5v-4a.5.5 0 01.5-.5h1a.5.5 0 01.5.5v4zm0-6a.5.5 0 01-.5.5h-1a.5.5 0 01-.5-.5v-1a.5.5 0 01.5-.5h1a.5.5 0 01.5.5v1z"/></svg>
+                        Performance Engineering
+                    </div>
+                    <hr style="border: 0; border-top: 1px solid var(--mica-border); margin: 8px 0;">
+                    <div class="nav-item" onclick="switchPane('settings-pane', this)">
+                        <svg viewBox="0 0 16 16"><path d="M9.25 1c-.34 0-.64.23-.72.56l-.28 1.15c-.41.13-.8.32-1.15.56l-1.12-.44a.75.75 0 00-.89.31l-1 1.73c-.17.3-.1.68.16.9l.94.75c-.03.16-.04.32-.04.48s.01.32.04.48l-.94.75c-.26.22-.33.6-.16.9l1 1.73c.18.31.54.44.89.31l1.12-.44c.35.24.74.43 1.15.56l.28 1.15c.08.33.38.56.72.56h2c.34 0 .64-.23.72-.56l.28-1.15c.41-.13.8-.32 1.15-.56l1.12.44c.35.13.71 0 .89-.31l1-1.73c.17-.3.1-.68-.16-.9l-.94-.75c.03-.16.04-.32.04-.48s-.01-.32-.04-.48l.94-.75c.26-.22.33-.6.16-.9l-1-1.73a.75.75 0 00-.89-.31l-1.12.44c-.35-.24-.74-.43-1.15-.56l-.28-1.15a.75.75 0 00-.72-.56h-2zM8 5.5a2.5 2.5 0 110 5 2.5 2.5 0 010-5z"/></svg>
+                        System Settings
+                    </div>
+                </div>
+
+                <div class="main-content active-pane" id="html5-pane">
+                    <h1>HTML5 & Semantic Document Architecture</h1>
+                    <p>Modern frontend engineering begins with meaningful, semantic content construction. Avoid 'div-soup' paradigms to optimize SEO, interoperability, and assistive screen readers.</p>
+                    
+                    <div class="fluent-card">
+                        <h2>Structural Elements Paradigm</h2>
+                        <table class="fluent-table">
+                            <thead>
+                                <tr><th>Element</th><th>Target Responsibility</th><th>Accessibility Impact</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><td><code>&lt;main&gt;</code></td><td>Central core topic domain of document. Unique context.</td><td>Enables screen reader skip-links.</td></tr>
+                                <tr><td><code>&lt;article&gt;</code></td><td>Self-contained, syndicatable informational object.</td><td>Identified as an isolated content hub.</td></tr>
+                                <tr><td><code>&lt;section&gt;</code></td><td>Thematic grouping of content, typically with a heading.</td><td>Defines clear layout document outline.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="fluent-card">
+                        <h2>Web Accessibility Standard (WAI-ARIA) Example</h2>
+                        <p>Leverage explicit declarations when building rich graphical UI widgets like custom tab panels:</p>
+                        <pre><span class="token-comment">&lt;!-- Accessible tab interface pattern --&gt;</span>
+&lt;<span class="token-keyword">div</span> <span class="token-function">role</span>=<span class="token-string">"tablist"</span> <span class="token-function">aria-label</span>=<span class="token-string">"Engineering Metrics"</span>&gt;
+  &lt;<span class="token-keyword">button</span> <span class="token-function">role</span>=<span class="token-string">"tab"</span> <span class="token-function">aria-selected</span>=<span class="token-string">"true"</span> <span class="token-function">aria-controls</span>=<span class="token-string">"perf-panel"</span>&gt;Performance&lt;/<span class="token-keyword">button</span>&gt;
+&lt;/<span class="token-keyword">div</span>&gt;</pre>
+                    </div>
+                </div>
+
+                <div class="main-content" id="css3-pane">
+                    <h1>CSS3 Advanced Architecture & Layout Systems</h1>
+                    <p>Harnessing layout engines ensures interfaces fluidly scale across hardware viewport form factors. Prioritize CSS Custom Properties for programmatic design theme management.</p>
+                    
+                    <div class="fluent-card">
+                        <h2>Flexbox vs Modern CSS Grid</h2>
+                        <p>Use <strong>Flexbox</strong> for linear, one-dimensional micro-layouts. Utilize <strong>Grid</strong> for two-dimensional global view composition maps.</p>
+                        <pre><span class="token-comment">/* Responsive 2D Grid Setup using fractional tracks and intrinsic sizing caps */</span>
+.<span class="token-function">grid-container</span> {
+    <span class="token-keyword">display</span>: grid;
+    <span class="token-keyword">grid-template-columns</span>: repeat(auto-fit, minmax(280px, 1fr));
+    <span class="token-keyword">gap</span>: 16px;
+}</pre>
+                    </div>
+
+                    <div class="fluent-card">
+                        <h2>The Container Queries Paradigm Shift</h2>
+                        <p>Component responsiveness decoupled from global viewport scale vectors. Components respond to immediate parent container box constraints.</p>
+                        <pre>.<span class="token-function">parent-element</span> { <span class="token-keyword">container-type</span>: inline-size; }
+<span class="token-keyword">@container</span> (min-width: 400px) {
+    .<span class="token-function">child-card</span> { <span class="token-keyword">flex-direction</span>: row; }
+}</pre>
+                    </div>
+                </div>
+
+                <div class="main-content" id="javascript-pane">
+                    <h1>Modern JavaScript Core Runtime Concepts</h1>
+                    <p>Advanced engineering focuses on managing asynchronous state pipelines, optimal memory allocations, and scalable lexical scopes.</p>
+                    
+                    <div class="fluent-card">
+                        <h2>Asynchronous Processing Engine</h2>
+                        <p>Handling external HTTP API payloads using asynchronous structural paradigms to avoid blocking UI frame rates.</p>
+                        <pre><span class="token-keyword">async function</span> <span class="token-function">fetchSystemDiagnostics</span>(endpoint) {
+    <span class="token-keyword">try</span> {
+        <span class="token-keyword">const</span> response = <span class="token-keyword">await</span> <span class="token-function">fetch</span>(endpoint);
+        <span class="token-keyword">if</span> (!response.ok) <span class="token-keyword">throw new</span> <span class="token-function">Error</span>(<span class="token-string">'Network fault'</span>);
+        <span class="token-keyword">const</span> evaluationData = <span class="token-keyword">await</span> response.<span class="token-function">json</span>();
+        <span class="token-keyword">return</span> evaluationData;
+    } <span class="token-keyword">catch</span> (runtimeException) {
+        console.<span class="token-function">error</span>(<span class="token-string">"Pipeline failure: "</span>, runtimeException);
+    }
+}</pre>
+                    </div>
+
+                    <div class="fluent-card">
+                        <h2>High Performance Modules: Closures</h2>
+                        <p>Encapsulate state inside execution blocks to shield application properties from polluting global namespace memory tables.</p>
+                    </div>
+                </div>
+
+                <div class="main-content" id="performance-pane">
+                    <h1>Web Performance & Optimization Metrics</h1>
+                    <p>Optimizing web standard interfaces directly influences production engagement metrics and user experience retention scoreboards.</p>
+                    
+                    <div class="fluent-card">
+                        <h2>Core Web Vitals Framework</h2>
+                        <table class="fluent-table">
+                            <thead>
+                                <tr><th>Metric Abbreviation</th><th>Full Core Target Designation</th><th>Performance Ideal Threshold</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><td><strong>LCP</strong></td><td>Largest Contentful Paint (Visual speed metric)</td><td>&le; 2.5 Seconds</td></tr>
+                                <tr><td><strong>INP</strong></td><td>Interaction to Next Paint (Runtime Responsiveness)</td><td>&le; 200 Milliseconds</td></tr>
+                                <tr><td><strong>CLS</strong></td><td>Cumulative Layout Shift (Visual Layout Stability)</td><td>&le; 0.1 Index Score</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="fluent-card">
+                        <h2>Execution Rate Regulation: Debounce Strategy</h2>
+                        <p>Prevent catastrophic UI event handler thrashing (e.g., input searches, scrolling view alterations) by debouncing functional callback dispatches.</p>
+                    </div>
+                </div>
+
+                <div class="main-content" id="settings-pane">
+                    <h1>System Personalization Settings</h1>
+                    <p>Manage environmental rendering variables, layout configuration states, and underlying design system options.</p>
+                    
+                    <div class="toggle-control">
+                        <div>
+                            <strong style="display:block; font-size:14px;">Dark Theme Environment Profile</strong>
+                            <span style="font-size:12px; color: var(--text-secondary);">Toggle operating skin theme state layout mode system wide.</span>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="themeToggle" onclick="toggleSystemTheme()">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div id="taskbar">
+        <div></div>
+        
+        <div class="taskbar-center">
+            <div class="taskbar-icon" title="Start Menu Menu Shell">
+                <svg viewBox="0 0 24 24" style="width:20px; height:20px; fill:%230078d4;"><path d='M0 3.449L9.75 2.1v9.45H0V3.449zM0 12.45h9.75v9.45L0 20.551v-8.1zM10.8 1.95L24 0v11.55H10.8V1.95zM10.8 12.45H24v11.55l-13.2-1.95v-9.6z' fill='#0078d4'/></svg>
+            </div>
+            <div class="taskbar-icon" style="background: rgba(255,255,255,0.1); border-bottom: 2px solid var(--accent-default);" title="Active Compendium App Workspace View">
+                <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%230078d4'><path d='M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z'/></svg>" alt="Active App">
+            </div>
+        </div>
+
+        <div class="taskbar-right">
+            <div class="system-tray-item" id="trayClock">12:00 PM<br>7/1/2026</div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * Dynamic Tab Navigation System for Application Workspace Panes
+         * @param {string} paneId - Target pane container identifier
+         * @param {HTMLElement} clickedNavItem - DOM reference for active element state visualization
+         */
+        function switchPane(paneId, clickedNavItem) {
+            // Disengage all active navigation button visual states
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            // Extinguish all visible layout elements from the primary application workspace view
+            document.querySelectorAll('.main-content').forEach(pane => {
+                pane.classList.remove('active-pane');
+            });
+
+            // Activate chosen nav link item element
+            clickedNavItem.classList.add('active');
+            // Reveal targets chosen content container node element
+            document.getElementById(paneId).classList.add('active-pane');
+        }
+
+        /**
+         * System Theme Processor (Light / Dark Mode State Machine Switch)
+         */
+        function toggleSystemTheme() {
+            const bodyNode = document.body;
+            const themeSwitch = document.getElementById('themeToggle');
+            
+            if (themeSwitch.checked) {
+                bodyNode.setAttribute('data-theme', 'dark');
+            } else {
+                bodyNode.setAttribute('data-theme', 'light');
+            }
+        }
+
+        /**
+         * OS Standard Real-Time Clock Simulator Module
+         */
+        function initializeSystemClock() {
+            const clockContainer = document.getElementById('trayClock');
+            
+            const renderClockTick = () => {
+                const preciseCurrentDate = new Date();
+                
+                // Process formatted time segment localized expression output
+                const computedTimeString = preciseCurrentDate.toLocaleTimeString([], { 
+                    hour: '2-digit', 
+                    minute: '2-digit' 
+                });
+                
+                // Process localized numeric systems calendar date expression output
+                const computedDateString = preciseCurrentDate.toLocaleDateString([], { 
+                    month: 'numeric', 
+                    day: 'numeric', 
+                    year: 'numeric' 
+                });
+                
+                // Feed layout interface elements
+                clockContainer.innerHTML = `${computedTimeString}<br>${computedDateString}`;
+            };
+
+            // Run initial execution block instance sequence immediately
+            renderClockTick();
+            // Assign execution recurrence loops targeting baseline minute boundary segments
+            setInterval(renderClockTick, 60000);
+        }
+
+        /**
+         * Window Drag and Drop Positioning Engine Mechanics
+         */
+        function configureWindowDraggability() {
+            const targetWindowInstance = document.getElementById('study-guide-app');
+            const dragTitlebarHeaderHandle = document.getElementById('windowTitlebar');
+            
+            let initialOffsetCoordinateX = 0, initialOffsetCoordinateY = 0;
+            let currentCursorCoordinateX = 0, currentCursorCoordinateY = 0;
+
+            dragTitlebarHeaderHandle.onmousedown = initiateDragSequence;
+
+            function initiateDragSequence(mouseDownEvent) {
+                mouseDownEvent = mouseDownEvent || window.event;
+                mouseDownEvent.preventDefault();
+                // Extract current initial operational anchor coordinate conditions
+                currentCursorCoordinateX = mouseDownEvent.clientX;
+                currentCursorCoordinateY = mouseDownEvent.clientY;
+                
+                // Bind execution contexts to document layout frame space layers
+                document.onmouseup = terminateDragSequence;
+                document.onmousemove = captureDragMovementCoordinates;
+            }
+
+            function captureDragMovementCoordinates(mouseMoveEvent) {
+                mouseMoveEvent = mouseMoveEvent || window.event;
+                mouseMoveEvent.preventDefault();
+                
+                // Calculate directional delta variance vectors
+                initialOffsetCoordinateX = currentCursorCoordinateX - mouseMoveEvent.clientX;
+                initialOffsetCoordinateY = currentCursorCoordinateY - mouseMoveEvent.clientY;
+                currentCursorCoordinateX = mouseMoveEvent.clientX;
+                currentCursorCoordinateY = mouseMoveEvent.clientY;
+                
+                // Apply recalculated dimensional delta coordinates dynamically to inline window styles
+                targetWindowInstance.style.top = (targetWindowInstance.offsetTop - initialOffsetCoordinateY) + "px";
+                targetWindowInstance.style.left = (targetWindowInstance.offsetLeft - initialOffsetCoordinateX) + "px";
+            }
+
+            function terminateDragSequence() {
+                // Wipe active state hooks from surface execution map layers completely
+                document.onmouseup = null;
+                document.onmousemove = null;
+            }
+        }
+
+        // Bootstrap Core Subsystems execution pipelines on document initial load phase completion
+        window.addEventListener('DOMContentLoaded', () => {
+            initializeSystemClock();
+            configureWindowDraggability();
+        });
+    </script>
+</body>
+</html>
+</html>
